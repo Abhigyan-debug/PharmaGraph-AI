@@ -3,6 +3,7 @@ import json
 import os
 import re
 from collections import defaultdict
+from itertools import islice
 
 import pandas as pd
 from rdkit import Chem, RDLogger
@@ -16,7 +17,7 @@ SEVERITIES = {"major", "moderate", "minor", "unknown"}
 NAME_PRIORITY = {"ddinter": 0, "kpaths": 1, "pubchem": 2, "ayvaz": 3}
 
 WORD_LIKE = re.compile(r"^[A-Za-z][A-Za-z \-']{2,39}$")
-MAX_SYNONYMS = 25
+MAX_OTHER_NAMES = 25
 READABLE_NAME = 40
 
 
@@ -51,16 +52,19 @@ def pick_names(drug_ids, ddinter_drugs, kpaths_paths, ayvaz_path, pubchem):
 
 
 def clean_synonyms(brands, other_names, display_name):
+    """Other names first, at most MAX_OTHER_NAMES (generic and INN names such as "Paracetamol"
+    come early in PubChem's list), then every brand: a combination product's brand ("Percocet")
+    must reach each of its ingredients. Brands are only 4,772 over all drugs, so none is cut."""
     seen = {normalize(display_name)}
-    kept = []
-    for n in list(brands) + [n for n in other_names if WORD_LIKE.match(n)]:
-        key = normalize(n)
-        if key not in seen:
-            seen.add(key)
-            kept.append(n)
-        if len(kept) == MAX_SYNONYMS:
-            break
-    return kept
+
+    def unseen(names):
+        for n in names:
+            if normalize(n) not in seen:
+                seen.add(normalize(n))
+                yield n
+
+    others = list(islice(unseen(n for n in other_names if WORD_LIKE.match(n)), MAX_OTHER_NAMES))
+    return others + list(unseen(brands))
 
 
 def build_drugs(tdc, chosen, others, brands, pubchem):

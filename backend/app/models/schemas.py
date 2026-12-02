@@ -7,11 +7,35 @@ MIN_DRUGS, MAX_DRUGS = 2, 10
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
 
+class DrugUse(BaseModel):
+    name: str  # a MeSH pharmacological action, e.g. "Anticoagulants"
+    note: str | None  # its MeSH definition, e.g. "Agents that prevent blood clotting."
+
+
+class DrugExplanation(BaseModel):
+    # Written by an AI model (ml/pipelines/ai_explanations.py) from MeSH and MED-RT facts only.
+    used_for: str
+    how_it_works: str
+    model: str
+
+
 class DrugOut(BaseModel):
     id: str
     name: str
     summary: str | None = None  # first sentence of the MeSH description, for search results
     matched: str | None = None  # the synonym or brand name that matched, when the drug's own name didn't
+    uses: list[DrugUse] | None = None  # what it is used for; sent with check results
+    conditions: list[str] | None = None  # NLM MED-RT "may treat"; sent with check results
+    explanation: DrugExplanation | None = None
+
+
+class PrescriptionText(BaseModel):
+    # Text the browser read from a prescription photo; the photo itself never reaches the server.
+    text: str = Field(max_length=5000)
+
+
+class TextMatch(DrugOut):
+    read_as: str  # the word in the text that found this drug, as read
 
 
 class StructureOut(BaseModel):
@@ -58,6 +82,33 @@ class KnownInteractionsResponse(BaseModel):
     pairs_checked: int
     interactions: list[KnownInteractionOut]
     pairs_without_record: list[tuple[str, str]]
+
+
+class PredictionOut(BaseModel):
+    result_type: Literal["potential_gnn"] = "potential_gnn"
+    pair: tuple[str, str]
+    probability: float
+    confidence_band: Literal["low", "medium", "high"]
+    explanation: str
+    disclaimer: str
+    known_partners: tuple[int, int]  # documented partners of each drug in the pair
+    shared_partner_count: int  # drugs documented to interact with both
+    shared_partners: list[DrugOut]  # the first few of them by name, for the neighbourhood graph
+
+
+class NotScoredPair(BaseModel):
+    pair: tuple[str, str]
+    reason: Literal["drug_not_in_model", "too_few_known_interactions"]
+
+
+class PredictionsResponse(BaseModel):
+    drugs: list[DrugOut]
+    pairs_checked: int
+    confidence_bands: dict[str, float]  # where each band starts, from the validation precision curve
+    predictions: list[PredictionOut]
+    pairs_documented: list[tuple[str, str]]  # have a source record: shown by /known, not scored
+    pairs_not_scored: list[NotScoredPair]
+    pairs_below_threshold: list[tuple[str, str]]  # scored under 0.5: no signal, not proof of safety
 
 
 class Credentials(BaseModel):
@@ -116,6 +167,9 @@ class DrugDetail(BaseModel):
     name: str
     description: str | None
     mesh_id: str | None
+    uses: list[DrugUse]
+    conditions: list[str]
+    explanation: DrugExplanation | None
     synonyms: list[str]
     smiles: str | None
     inchi: str | None

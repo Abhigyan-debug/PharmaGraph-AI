@@ -1,3 +1,6 @@
+# Plan commit 20: the whole interaction graph as one PyG file. Nothing reads pharmgraph.pt any more,
+# and it must not be used for training: it holds the validation and test edges too, so a GCN run on
+# it would see the answers. ml/models/gcn_ddi.py builds its graphs from edge_split.npz instead.
 import argparse
 import os
 

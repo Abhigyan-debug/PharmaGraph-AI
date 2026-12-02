@@ -32,6 +32,12 @@ export function searchDrugs(query, signal) {
   return request(`/drugs/search?q=${encodeURIComponent(query)}`, { signal });
 }
 
+// Only the text read from the photo is sent, never the photo.
+export async function matchPrescription(text) {
+  const found = await post('/drugs/match', { text: text.slice(0, 5000) });
+  return found.map((drug) => ({ id: drug.id, name: drug.name, summary: drug.summary, matched: drug.matched, readAs: drug.read_as }));
+}
+
 export async function checkKnownInteractions(drugIds) {
   const body = await request('/interactions/known', {
     method: 'POST',
@@ -52,6 +58,29 @@ export async function checkKnownInteractions(drugIds) {
       severitySources: item.severity_sources,
       source: item.source,
     })),
+  };
+}
+
+export async function predictInteractions(drugIds) {
+  const body = await request('/interactions/predict', {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ drug_ids: drugIds }),
+  });
+  return {
+    bands: body.confidence_bands,
+    predictions: body.predictions.map((item) => ({
+      pair: item.pair,
+      probability: item.probability,
+      band: item.confidence_band,
+      explanation: item.explanation,
+      disclaimer: item.disclaimer,
+      knownPartners: item.known_partners,
+      sharedCount: item.shared_partner_count,
+      shared: item.shared_partners,
+    })),
+    notScored: body.pairs_not_scored,
+    belowThreshold: body.pairs_below_threshold,
   };
 }
 
@@ -130,6 +159,9 @@ export async function getDrug(drugId, signal) {
     name: body.name,
     description: body.description,
     meshId: body.mesh_id,
+    uses: body.uses,
+    conditions: body.conditions,
+    explanation: body.explanation,
     synonyms: body.synonyms,
     smiles: body.smiles,
     inchi: body.inchi,

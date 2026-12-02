@@ -1,10 +1,13 @@
 import { useState } from 'react';
 
+import PrescriptionReader from './PrescriptionReader';
+
 function SearchPanel({
   query,
   onQueryChange,
   matches,
   searchError,
+  searching,
   selected,
   maxDrugs,
   onToggle,
@@ -101,8 +104,12 @@ function SearchPanel({
 
           {searchError && <p className="error-text" role="alert">{searchError}</p>}
           {!searchError && open && matches.length === 0 && (
-            <p className="hint">No drug matches “{query.trim()}”. Check the spelling or try the generic name.</p>
+            <p className="hint" role="status">
+              {searching ? 'Searching…' : `No drug matches “${query.trim()}”. Check the spelling or try the generic name.`}
+            </p>
           )}
+
+          <PrescriptionReader isSelected={isSelected} full={full} onAdd={add} />
 
           <ol className="rx-lines" aria-label="Drugs to check">
             {selected.map((drug, i) => (

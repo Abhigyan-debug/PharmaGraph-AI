@@ -36,7 +36,7 @@ const PIPELINE = [
   ['shield', 'Merge severity', 'Most severe level wins; every raw label kept.'],
   ['layers', 'Build tables', 'drugs and known_interactions, checked against the data dictionary.'],
   ['cube', 'Structures', 'Fingerprints, InChIKeys and offline 3D models.'],
-  ['network', 'Graph', 'PyG graph and a leak-free train / validation / test split.'],
+  ['network', 'Graph & GCN', 'Leak-free train / validation / test split; the GCN learns on train edges only. Test AUPR 0.974.'],
 ];
 
 function Section({ id, eyebrow, title, intro, children }) {
@@ -157,9 +157,10 @@ function Research({ section }) {
         <div className="glass-card model-status">
           <Icon name="info" size={20} />
           <p>
-            <strong>Model status.</strong> The graph neural network isn’t trained yet. The logistic-regression baseline on
-            fingerprint pairs scores a test AUPR of 0.858 (0.501 for random guessing), on a split where every test drug
-            also appears in training, so expect lower scores on new drugs.
+            <strong>Model status.</strong> The graph neural network scores a test AUPR of 0.974, against 0.858 for the
+            logistic-regression baseline on fingerprint pairs, 0.870 for ranking pairs by how many interactions each
+            drug has, and 0.501 for random guessing. Every test drug also appears in training and the negatives are
+            random pairs, so expect lower scores on new drugs. Drugs with fewer than 5 known interactions aren’t scored.
           </p>
         </div>
       </Section>

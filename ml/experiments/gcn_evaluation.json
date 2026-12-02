@@ -1,0 +1,173 @@
+{
+  "test_pairs": 57420,
+  "threshold": 0.5,
+  "confusion": {
+    "true_positive": 27169,
+    "false_positive": 3270,
+    "true_negative": 25440,
+    "false_negative": 1541
+  },
+  "precision_at_k": {
+    "100": 1.0,
+    "1000": 1.0,
+    "10000": 0.9974
+  },
+  "by_degree": [
+    {
+      "fewer_partners_of_the_two": "0-0",
+      "pairs": 434,
+      "interacting": 12,
+      "aupr": 0.218,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0
+    },
+    {
+      "fewer_partners_of_the_two": "1-4",
+      "pairs": 4725,
+      "interacting": 47,
+      "aupr": 0.0984,
+      "false_positive_rate": 0.0011,
+      "false_negative_rate": 1.0
+    },
+    {
+      "fewer_partners_of_the_two": "5-19",
+      "pairs": 5651,
+      "interacting": 301,
+      "aupr": 0.6527,
+      "false_positive_rate": 0.0065,
+      "false_negative_rate": 0.608
+    },
+    {
+      "fewer_partners_of_the_two": "20-99",
+      "pairs": 13165,
+      "interacting": 3659,
+      "aupr": 0.9011,
+      "false_positive_rate": 0.0829,
+      "false_negative_rate": 0.1525
+    },
+    {
+      "fewer_partners_of_the_two": "100+",
+      "pairs": 33445,
+      "interacting": 24691,
+      "aupr": 0.9828,
+      "false_positive_rate": 0.279,
+      "false_negative_rate": 0.03
+    }
+  ],
+  "most_confident_false_positives": [
+    {
+      "pair": [
+        "Deferasirox",
+        "Luliconazole"
+      ],
+      "score": 0.997,
+      "partners": [
+        547,
+        482
+      ]
+    },
+    {
+      "pair": [
+        "Phenobarbital",
+        "Fusidic Acid"
+      ],
+      "score": 0.9968,
+      "partners": [
+        777,
+        423
+      ]
+    },
+    {
+      "pair": [
+        "Simeprevir",
+        "Luliconazole"
+      ],
+      "score": 0.9968,
+      "partners": [
+        492,
+        482
+      ]
+    },
+    {
+      "pair": [
+        "Valproic acid",
+        "Idelalisib"
+      ],
+      "score": 0.9925,
+      "partners": [
+        451,
+        485
+      ]
+    },
+    {
+      "pair": [
+        "Methotrimeprazine",
+        "Osimertinib"
+      ],
+      "score": 0.9905,
+      "partners": [
+        483,
+        480
+      ]
+    },
+    {
+      "pair": [
+        "Tobramycin",
+        "Ribostamycin"
+      ],
+      "score": 0.9886,
+      "partners": [
+        127,
+        115
+      ]
+    },
+    {
+      "pair": [
+        "Isoniazid",
+        "Darunavir"
+      ],
+      "score": 0.9874,
+      "partners": [
+        354,
+        567
+      ]
+    },
+    {
+      "pair": [
+        "Unoprostone",
+        "Azilsartan medoxomil"
+      ],
+      "score": 0.9868,
+      "partners": [
+        181,
+        231
+      ]
+    },
+    {
+      "pair": [
+        "Rifampicin",
+        "Methotrimeprazine"
+      ],
+      "score": 0.9842,
+      "partners": [
+        628,
+        483
+      ]
+    },
+    {
+      "pair": [
+        "Secobarbital",
+        "Telaprevir"
+      ],
+      "score": 0.9839,
+      "partners": [
+        530,
+        516
+      ]
+    }
+  ],
+  "data_sha256": {
+    "edge_split.npz": "dcd3766ce347ae36b5c89d088300d4d889dca6af7629d18a08feca65dd6e1765",
+    "gcn_ddi.pt": "3faba0e6afab3f368476fa16a89cabe4e01a15fc5bf069e613faadafeb335095"
+  }
+}

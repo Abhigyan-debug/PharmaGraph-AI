@@ -1219,6 +1219,109 @@ kbd {
   color: var(--ink-3);
 }
 
+.legend-predicted {
+  color: var(--violet);
+}
+
+/* Interaction map: clickable lines, words on the lines, each drug's use under its name */
+
+.map-hint {
+  margin-top: 4px;
+}
+
+.edge-link {
+  cursor: pointer;
+  outline: none;
+}
+
+.edge-hit {
+  stroke: transparent;
+  stroke-width: 18;
+}
+
+.edge-link:hover .edge,
+.edge-link:focus-visible .edge {
+  stroke-width: 6;
+}
+
+.edge-predicted {
+  color: var(--violet);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 6;
+  animation: none;
+}
+
+.edge-label {
+  pointer-events: none;
+}
+
+.edge-label rect {
+  fill: var(--surface-solid);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.edge-label text {
+  fill: currentColor;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.label-predicted {
+  color: var(--violet);
+}
+
+.node .node-use {
+  fill: var(--ink-3);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.is-flashed {
+  animation: flash-card 1.6s ease-out;
+}
+
+@keyframes flash-card {
+  from {
+    box-shadow: 0 0 0 3px var(--accent), inset 4px 0 0 var(--sev, var(--unknown));
+  }
+}
+
+/* What each drug is for */
+
+.drug-uses ul {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drug-uses li {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.3fr) minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.use-detail {
+  display: grid;
+  gap: 4px;
+}
+
+.use-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 760px) {
+  .drug-uses li {
+    grid-template-columns: 1fr;
+  }
+}
+
 .section-title {
   display: flex;
   align-items: center;
@@ -1469,6 +1572,204 @@ kbd {
 .note-moderate { --sev: var(--moderate); }
 .note-minor { --sev: var(--minor); }
 
+/* Predictions carry no severity colour and a dashed edge, so they never read as documented. */
+.note-predicted {
+  border-style: dashed;
+  border-color: var(--rule-strong);
+  background: transparent;
+  --sev: transparent;
+}
+
+.not-scored {
+  margin-top: 12px;
+}
+
+.prediction-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 24px;
+  padding: 18px 22px 20px;
+}
+
+.prediction-score p {
+  margin-top: 10px;
+  max-width: 48ch;
+}
+
+.prediction-band {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1.05rem;
+}
+
+.prediction-band .num {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.band-high { color: var(--violet); }
+.band-medium { color: color-mix(in srgb, var(--violet) 75%, var(--ink-2)); }
+.band-low { color: var(--ink-2); }
+
+.score-meter {
+  margin-top: 10px;
+}
+
+.score-track {
+  position: relative;
+  height: 26px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.score-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+
+.zone-low { background: color-mix(in srgb, var(--violet) 8%, transparent); }
+.zone-medium { background: color-mix(in srgb, var(--violet) 20%, transparent); }
+.zone-high { background: color-mix(in srgb, var(--violet) 34%, transparent); }
+
+.score-marker {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface-solid);
+}
+
+.score-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.prediction-figure {
+  margin: 0;
+}
+
+.prediction-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pg-documented line {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.pg-predicted {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 6;
+}
+
+.pg-predicted-label {
+  fill: var(--violet);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pg-partner rect {
+  fill: var(--raised);
+  stroke: var(--rule-strong);
+}
+
+.pg-partner text {
+  fill: var(--ink-2);
+  font-size: 12px;
+}
+
+.pg-drug circle {
+  fill: var(--raised);
+  stroke: var(--violet);
+  stroke-width: 2.5;
+}
+
+.pg-drug text {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.prediction-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.pg-key::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid var(--accent);
+}
+
+.pg-key-predicted::before {
+  border-top: 2px dashed var(--violet);
+}
+
+.how-sure {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+.how-sure summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.how-sure p {
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .prediction-body {
+    grid-template-columns: 1fr;
+    padding: 14px 16px 16px;
+  }
+
+  /* Below this width the labels get too small to read, so the graph scrolls sideways instead. */
+  .prediction-figure {
+    overflow-x: auto;
+  }
+
+  .prediction-graph {
+    min-width: 460px;
+  }
+}
+
+.not-scored .hint {
+  font-weight: 400;
+}
+
 .note-pair {
   display: flex;
   flex-wrap: wrap;
@@ -1618,9 +1919,16 @@ kbd {
   font-size: 1.15rem;
 }
 
-.reading p {
+.reading p,
+.reading li {
   max-width: 68ch;
   color: var(--ink-2);
+}
+
+.reading ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
 }
 
 .reading .lead {
@@ -2016,6 +2324,12 @@ kbd {
   .no-record li {
     break-inside: avoid;
   }
+
+  /* Keep predictions visibly different from documented results on paper too. */
+  .note-predicted {
+    padding: 10px;
+    border: 1px dashed var(--rule-strong);
+  }
 }
 
 /* Drug explanations in search */
@@ -2074,4 +2388,59 @@ kbd {
   color: var(--accent);
   font-size: 0.72rem;
   font-weight: 600;
+}
+
+/* Reading a prescription photo */
+
+.rx-photo {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.rx-photo-button {
+  justify-self: start;
+  cursor: pointer;
+}
+
+/* The real file input is hidden, so its keyboard focus is shown on the label. */
+.rx-photo-button:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.rx-photo-button.is-busy {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.rx-found {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rx-found li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--rule-strong);
+}
+
+.rx-found .text-button {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.rx-found .text-button:hover {
+  color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.rx-found .text-button:disabled {
+  color: var(--ink-3);
+  background: none;
+  cursor: default;
 }

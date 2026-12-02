@@ -30,5 +30,7 @@ class RateLimit:
 AUTH_LIMIT = RateLimit("auth", 5)  # slows password guessing to 5 tries a minute per IP
 SEARCH_LIMIT = RateLimit("search", 60)
 CHECK_LIMIT = RateLimit("check", 30)
+PREDICT_LIMIT = RateLimit("predict", 30)  # its own count: every check also calls /predict
 STRUCTURE_LIMIT = RateLimit("structure", 60)
+MATCH_LIMIT = RateLimit("match", 10)  # one prescription text is up to 80 fuzzy lookups
 CATALOG_LIMIT = RateLimit("catalog", 120)

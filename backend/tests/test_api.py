@@ -63,6 +63,14 @@ def test_contraindicated_pair():
     assert "CI" in hit["severity_raw"]
 
 
+def test_check_says_what_each_drug_is_for():
+    drugs = {d["name"]: d for d in check([WARFARIN, ASPIRIN]).json()["drugs"]}
+    [use] = drugs["Warfarin"]["uses"]
+    assert use["name"] == "Anticoagulants" and "blood clotting" in use["note"]
+    # Warfarin is also a MeSH "Rodenticide"; non-medical actions are left out on purpose.
+    assert all("Rodenticide" not in u["name"] for d in drugs.values() for u in d["uses"])
+
+
 def test_pair_without_record_is_listed_not_hidden():
     body = check([BIVALIRUDIN, GOSERELIN]).json()
     assert body["interactions"] == []

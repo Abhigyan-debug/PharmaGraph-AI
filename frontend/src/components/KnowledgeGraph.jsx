@@ -3,12 +3,13 @@ import { AnimatePresence, motion } from 'motion/react';
 
 import Icon from './Icon';
 
-// Mirrors the data model in docs/architecture.md.
+// Mirrors the data model in backend/app/models/tables.py.
 const MODULES = [
   { id: 'sources', label: 'Sources', x: 190, y: 190, tables: ['tdc', 'ddinter', 'kegg', 'ayvaz', 'pubchem'] },
   { id: 'drugs', label: 'Drugs', x: 560, y: 150, tables: ['drugs', 'identifiers', 'conformers'] },
   { id: 'interactions', label: 'Interactions', x: 470, y: 470, tables: ['severity', 'known'] },
-  { id: 'ml', label: 'Graph & ML', x: 850, y: 440, tables: ['features', 'graph', 'split', 'baseline'] },
+  { id: 'ml', label: 'Graph & ML', x: 850, y: 440,
+    tables: ['features', 'graph', 'split', 'baseline', 'gcn', 'serving', 'evaluation'] },
   { id: 'accounts', label: 'Accounts', x: 900, y: 130, tables: ['users', 'sessions', 'checks'] },
 ];
 
@@ -24,9 +25,12 @@ const TABLES = {
   severity: ['severity_by_pair', 'One severity per pair: the most severe level any source gives, raw labels kept.'],
   known: ['known_interactions', '191,808 rows: each documented pair and interaction type, with severity and sources.'],
   features: ['node_features', '1,705 × 2,048 Morgan fingerprints, one row per drug.'],
-  graph: ['pharmgraph.pt', 'PyG graph: 1,705 nodes and 191,392 undirected edges.'],
+  graph: ['pharmgraph.pt', 'PyG graph of every pair: 1,705 nodes, 191,392 edges. Not used for training: it holds the test edges.'],
   split: ['edge_split', '70 / 15 / 15 train, validation and test edges with 1:1 negatives, seed 42.'],
   baseline: ['baseline', 'Logistic regression on fingerprint pairs: test AUPR 0.858 (random 0.501).'],
+  gcn: ['gcn_ddi', 'The GCN: a learned vector per drug, two GCNConv layers over the train edges, an MLP on the pair. Test AUPR 0.974, against 0.858 for the baseline and 0.870 for ranking by partner count.'],
+  serving: ['gcn_serving', 'The trained GCN run once over every documented pair: drug embeddings, decoder weights and confidence bands (medium from 0.78, high from 0.90). The predict API reads it.'],
+  evaluation: ['gcn_evaluation', 'Test confusion matrix, precision of the top-ranked pairs and errors by partner count: misses on rarely documented drugs, false alarms between heavily documented ones.'],
   users: ['users', 'Email and scrypt password hash. Nothing else about the person.'],
   sessions: ['user_sessions', 'SHA-256 of each sign-in token, with its expiry.'],
   checks: ['saved_checks', 'Drug ids and time of each saved check, visible only to its owner.'],
@@ -41,12 +45,15 @@ const LINKS = [
   ['drugs', 'identifiers', 'drug_id'], ['drugs', 'conformers', 'drug_id'],
   ['drugs', 'features', 'drug_id → row'], ['known', 'graph', 'pair_key → edge'], ['features', 'graph', 'row index'],
   ['graph', 'split', 'edge index'], ['split', 'baseline', 'train / test edges'], ['features', 'baseline', 'X'],
+  ['split', 'gcn', 'train edges'], ['gcn', 'serving', 'all documented edges'], ['gcn', 'evaluation', 'test edges'],
+  ['serving', 'drugs', 'drug_ids → row'],
   ['sessions', 'users', 'user_id'], ['checks', 'users', 'user_id'], ['checks', 'drugs', 'drug_ids', true],
 ];
 
 const CLOSED_R = 58;
-const OPEN_R = 132;
 const TABLE_R = 24;
+// Seven tables (Graph & ML, with the GCN) need a wider ring, or their labels overlap.
+const openRadius = (module) => (module.tables.length > 5 ? 150 : 132);
 
 const moduleOf = Object.fromEntries(MODULES.flatMap((m) => m.tables.map((t) => [t, m])));
 
@@ -55,7 +62,7 @@ function tablePosition(table, open) {
   if (!open.has(module.id)) return { x: module.x, y: module.y };
   const i = module.tables.indexOf(table);
   const angle = -Math.PI / 2 + (i * 2 * Math.PI) / module.tables.length;
-  const ring = module.tables.length > 3 ? 78 : 66;
+  const ring = module.tables.length > 5 ? 100 : module.tables.length > 3 ? 78 : 66;
   return { x: module.x + ring * Math.cos(angle), y: module.y + ring * Math.sin(angle) };
 }
 
@@ -146,10 +153,10 @@ function KnowledgeGraph() {
                 onClick={() => toggle(module.id)}
                 onKeyDown={keyboard(() => toggle(module.id))}
               >
-                <motion.circle cx={module.x} cy={module.y} initial={false} animate={{ r: open.has(module.id) ? OPEN_R : CLOSED_R }}
+                <motion.circle cx={module.x} cy={module.y} initial={false} animate={{ r: open.has(module.id) ? openRadius(module) : CLOSED_R }}
                   transition={{ type: 'spring', stiffness: 160, damping: 18 }} />
                 <motion.text x={module.x} textAnchor="middle" initial={false}
-                  animate={{ y: open.has(module.id) ? module.y - OPEN_R - 12 : module.y + 5 }}>
+                  animate={{ y: open.has(module.id) ? module.y - openRadius(module) - 12 : module.y + 5 }}>
                   {module.label.toUpperCase()}
                 </motion.text>
               </g>

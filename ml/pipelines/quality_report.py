@@ -122,8 +122,7 @@ def conflicts_line(severity_by_pair, drugs, interactions):
                     for a, b in zip(interactions.drug_a_id, interactions.drug_b_id)}
     in_tdc = severity_by_pair[severity_by_pair.pair_key.isin(tdc_db_pairs)]
     return [f"Sources disagree on the level for {int(in_tdc.conflict.sum()):,} graded TDC pairs. "
-            "The most severe level is shown and every source's own label is kept in `severity_raw` "
-            "(decision 7).", ""]
+            "The most severe level is shown and every source's own label is kept in `severity_raw`.", ""]
 
 
 def main():
@@ -136,7 +135,7 @@ def main():
     parser.add_argument("--ddinter-interactions", default="data/raw/openmrs_ddi/interactions.jsonl")
     parser.add_argument("--checksums", default="data/checksums.txt")
     parser.add_argument("--raw-dir", default="data/raw")
-    parser.add_argument("--out", default="docs/data-quality-report.md")
+    parser.add_argument("--out", default="data/processed/data-quality-report.md")
     args = parser.parse_args()
 
     tdc = pd.read_csv(args.tdc, sep="\t")

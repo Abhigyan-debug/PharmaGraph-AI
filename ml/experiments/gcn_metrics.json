@@ -1,0 +1,70 @@
+{
+  "model": "2-layer GCN on a learned 128-d vector per drug, MLP on [h_u || h_v]",
+  "seed": 42,
+  "config": {
+    "n_drugs": 1705,
+    "in_dim": 128,
+    "hidden": 256,
+    "out": 64,
+    "dropout": 0.3
+  },
+  "lr": 0.01,
+  "best_epoch": 483,
+  "train_seconds": 506.4,
+  "message_passing": {
+    "val": "train edges",
+    "test": "train + val edges"
+  },
+  "val": {
+    "gcn": {
+      "auroc": 0.9752,
+      "aupr": 0.9745,
+      "f1_at_0.5": 0.9182,
+      "pairs": 57416
+    },
+    "degree_product": {
+      "auroc": 0.8816,
+      "aupr": 0.8704,
+      "f1_at_0.5": 0.802,
+      "pairs": 57416
+    },
+    "gcn_degree_below_5": {
+      "auroc": 0.8489,
+      "aupr": 0.3392,
+      "f1_at_0.5": 0.2128,
+      "pairs": 5805
+    },
+    "degree_product_degree_below_5": {
+      "auroc": 0.6892,
+      "aupr": 0.0341,
+      "f1_at_0.5": 0.0,
+      "pairs": 5805
+    }
+  },
+  "test": {
+    "gcn": {
+      "auroc": 0.975,
+      "aupr": 0.9744,
+      "f1_at_0.5": 0.9187,
+      "pairs": 57420
+    },
+    "degree_product": {
+      "auroc": 0.8805,
+      "aupr": 0.8697,
+      "f1_at_0.5": 0.7984,
+      "pairs": 57420
+    },
+    "gcn_degree_below_5": {
+      "auroc": 0.7319,
+      "aupr": 0.0913,
+      "f1_at_0.5": 0.0,
+      "pairs": 5159
+    },
+    "degree_product_degree_below_5": {
+      "auroc": 0.5606,
+      "aupr": 0.0333,
+      "f1_at_0.5": 0.0,
+      "pairs": 5159
+    }
+  }
+}

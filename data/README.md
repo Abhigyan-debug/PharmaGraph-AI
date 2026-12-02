@@ -5,7 +5,7 @@ Where our data comes from. Read this before running any pipeline script.
 **Nothing in `raw/` or `processed/` is committed.** DDInter is CC BY-NC-SA, and the KEGG and
 Ayvaz data can't be redistributed. What's committed is this file plus `checksums.txt`, so we
 can all confirm we're working off the same files. Why each source was picked is in
-`docs/decisions.md` (6, 9, 10 and 13).
+`docs/scope.md`.
 
 ```
 data/
@@ -61,7 +61,7 @@ and test edges must stay out of the graph the model trains on.
 
 ## Known problems with the data
 
-Measured by `ml/pipelines/quality_report.py`, results in `docs/data-quality-report.md`.
+Measured by `ml/pipelines/quality_report.py`, results in `data/processed/data-quality-report.md` (not committed).
 
 - **Severity is partial.** 85,756 of 191,402 pairs (44.80%) have a severity. The rest are
   `unknown` and are never guessed.
@@ -70,5 +70,5 @@ Measured by `ml/pipelines/quality_report.py`, results in `docs/data-quality-repo
 - **(A, B) and (B, A).** Same interaction; the sorted `pair_key` makes them one row.
 - **Two interaction types for one pair.** 406 pairs appear twice in TDC with different types;
   both rows are kept.
-- **Salt forms.** KEGG entries are matched by structure, salts included (decision 10).
+- **Salt forms.** KEGG entries are matched by structure, salts included.
 - **No record is not "no interaction".** A pair missing from TDC may still interact.

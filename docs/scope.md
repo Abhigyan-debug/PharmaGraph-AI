@@ -38,7 +38,7 @@ enough notes that someone could rebuild our results.
 PharmGraph AI does not prescribe and does not suggest dosages — it reports what the sources say
 and what the model scores, and the clinician decides. That stays out permanently.
 
-Accounts (changed 2026-10-30, decisions 17 and 21). The first version stored nothing about
+Accounts (changed 2026-10-30). The first version stored nothing about
 anyone. Now anyone can try a check on the landing page, unsaved; the full checker, history, drug
 pages and research pages need an account, and a signed-in user's checks are saved to their history. What is stored is
 kept to the minimum: email, a scrypt hash of the password, sign-in sessions, and for each check
@@ -101,11 +101,11 @@ Otherwise we can't explain our own numbers during the viva.
 Details, licenses and download steps are in [data/README.md](../data/README.md). Short version:
 
 - **TDC DDI DrugBank** — the interaction graph: 191,402 pairs over 1,706 drugs, with DrugBank
-  IDs and SMILES. Replaced the DrugBank download, which we couldn't get (decision 6).
+  IDs and SMILES. Replaced the DrugBank download, which we couldn't get.
 - **DDInter 2.0** — severity, from its full tables as published in the OpenMRS DDI knowledge
-  base (decision 13).
+  base.
 - **Ayvaz et al. merged set** and **KEGG DDI** — more severity, with every source's own label
-  kept (decisions 9 and 10).
+  kept.
 - **PubChem** and RxNorm brand names — readable names and synonyms for search.
 
 openFDA and TWOSIDES were in the first plan and are not used.
@@ -126,11 +126,12 @@ compared to all possible pairs, and AUROC makes that look better than it is. If 
 doesn't beat the baseline, we report that honestly and ship the known-DDI checker — that's
 the fallback in the risk table and it's fine.
 
-Also needed at hand-in: model card, reproducibility notes, limitations page, screenshots.
+Also needed at hand-in: the model card with its reproducibility notes (`docs/model-report.md`)
+and the in-app limitations page.
 
 ## The paper we're following
 
-**DPDDI: a deep predictor for drug–drug interactions.** Liu et al., BMC Bioinformatics 21:419
+**DPDDI: a deep predictor for drug–drug interactions.** Feng, Zhang and Shi, BMC Bioinformatics 21:419
 (2020). https://doi.org/10.1186/s12859-020-03724-x
 
 Worth reading properly because our architecture is basically theirs:

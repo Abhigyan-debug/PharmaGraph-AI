@@ -96,6 +96,10 @@ function HeroScene() {
   const rotateY = useTransform(sx, [-0.5, 0.5], [12, -12]);
   const rotateX = useTransform(sy, [-0.5, 0.5], [-9, 9]);
   const molecule = useStructure(HERO_DRUG);
+  // Start downloading the 3D library now, alongside the structure, instead of after it arrives.
+  useEffect(() => {
+    import('3dmol').catch(() => {});
+  }, []);
 
   return (
     <div className="hero-scene" {...handlers}>
@@ -461,7 +465,7 @@ function Landing({ user, search, report }) {
           <ul>
             <li><Icon name="alert" size={18} /> Not medical advice. Don’t stop or change a drug without your doctor or pharmacist.</li>
             <li><Icon name="info" size={18} /> No record is not the same as safe: our sources don’t cover every drug or pair.</li>
-            <li><Icon name="network" size={18} /> Model predictions will be unconfirmed and kept apart. The model isn’t trained yet.</li>
+            <li><Icon name="network" size={18} /> Model predictions are unconfirmed, carry no severity and are kept apart from documented interactions.</li>
           </ul>
           <a href="#/about/limitations">Read the limitations <Icon name="arrowUpRight" size={14} /></a>
         </motion.div>

@@ -230,6 +230,58 @@ a.drug-row:hover {
   font-size: 0.7em;
 }
 
+.fact-rows .formula {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.use-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-summary {
+  display: block;
+  color: var(--ink);
+}
+
+.ai-summary .tag {
+  margin-right: 6px;
+}
+
+.use-list strong {
+  color: var(--ink);
+}
+
+.fact-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+
+/* The machine-readable codes, closed by default: most readers never need them. */
+.tech-ids {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+.tech-ids summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.tech-ids .hint {
+  margin-top: 8px;
+}
+
 .facts-card .card-title {
   margin-top: 26px;
 }

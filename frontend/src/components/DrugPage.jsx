@@ -24,6 +24,40 @@ export function Formula({ value }) {
   return <span className="formula">{value.split(/(\d+)/).map((part, i) => (/^\d+$/.test(part) ? <sub key={i}>{part}</sub> : part))}</span>;
 }
 
+// Every element that occurs in our drugs' formulas.
+const ELEMENTS = {
+  H: 'Hydrogen', C: 'Carbon', N: 'Nitrogen', O: 'Oxygen', S: 'Sulfur', P: 'Phosphorus', F: 'Fluorine',
+  Cl: 'Chlorine', Br: 'Bromine', I: 'Iodine', B: 'Boron', Si: 'Silicon', Se: 'Selenium', As: 'Arsenic',
+  Sb: 'Antimony', Li: 'Lithium', Na: 'Sodium', K: 'Potassium', Mg: 'Magnesium', Ca: 'Calcium', Sr: 'Strontium',
+  Ra: 'Radium', Al: 'Aluminium', Ga: 'Gallium', Bi: 'Bismuth', Ti: 'Titanium', Cr: 'Chromium', Fe: 'Iron',
+  Co: 'Cobalt', Cu: 'Copper', Zn: 'Zinc', Ag: 'Silver', Au: 'Gold', Pt: 'Platinum', Hg: 'Mercury',
+  La: 'Lanthanum', Gd: 'Gadolinium', Tc: 'Technetium',
+};
+
+const NOT_STATED = 'Not stated in our sources.'; // what ml/pipelines/ai_explanations.py writes when the facts are silent
+
+// The AI-written summary, always labelled as such; sentences the model couldn't ground are left out.
+export function AiSummary({ explanation }) {
+  const sentences = [explanation.used_for, explanation.how_it_works].filter((s) => s && s !== NOT_STATED);
+  if (!sentences.length) return null;
+  return (
+    <span className="ai-summary">
+      {sentences.join(' ')}
+      <span className="fact-note">
+        <span className="tag">AI summary</span> written by {explanation.model} only from the NLM facts on this page; not
+        checked by a doctor
+      </span>
+    </span>
+  );
+}
+
+// "C9H8O4" -> "Carbon 9 · Hydrogen 8 · Oxygen 4"
+function atomsInWords(formula) {
+  return [...formula.matchAll(/([A-Z][a-z]?)(\d*)/g)]
+    .map(([, symbol, count]) => `${ELEMENTS[symbol] ?? symbol} ${count || 1}`)
+    .join(' · ');
+}
+
 function CopyText({ text, label }) {
   const [copied, setCopied] = useState(false);
   const copy = () => navigator.clipboard?.writeText(text).then(() => {
@@ -93,14 +127,8 @@ function InteractionNetwork({ drug }) {
   );
 }
 
-function StructureCard({ drugId }) {
-  const [structure, setStructure] = useState(null);
+function StructureCard({ structure }) {
   const [view, setView] = useState('3d');
-  useEffect(() => {
-    const controller = new AbortController();
-    getStructure(drugId, controller.signal).then(setStructure).catch(() => {});
-    return () => controller.abort();
-  }, [drugId]);
   const show3d = view === '3d' && structure?.molblock;
   const elements = structure ? [...new Set(structure.formula.match(/[A-Z][a-z]?/g))].filter((s) => ATOM_COLORS[s]) : [];
 
@@ -142,17 +170,20 @@ function StructureCard({ drugId }) {
 
 function DrugPage({ drugId, onCheckWith }) {
   const [drug, setDrug] = useState(null);
+  const [structure, setStructure] = useState(null); // formula and weight for the facts, drawings for the structure card
   const [error, setError] = useState('');
   const [shown, setShown] = useState(LIST_STEP);
 
   useEffect(() => {
     const controller = new AbortController();
     setDrug(null);
+    setStructure(null);
     getDrug(drugId, controller.signal)
       .then(setDrug)
       .catch((err) => {
         if (err.name !== 'AbortError') setError(err.message);
       });
+    getStructure(drugId, controller.signal).then(setStructure).catch(() => {});
     return () => controller.abort();
   }, [drugId]);
 
@@ -205,23 +236,95 @@ function DrugPage({ drugId, onCheckWith }) {
       <div className="drug-grid">
         <section className="glass-card facts-card" aria-label="Facts">
           <dl className="fact-rows">
+            {drug.explanation && (
+              <div>
+                <dt>In simple words</dt>
+                <dd>
+                  <AiSummary explanation={drug.explanation} />
+                </dd>
+              </div>
+            )}
+            {drug.conditions.length > 0 && (
+              <div>
+                <dt>May treat</dt>
+                <dd>
+                  {drug.conditions.join(', ')}
+                  <span className="fact-note">conditions from NLM MED-RT, not treatment advice</span>
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>Drug class</dt>
+              <dd>
+                {drug.uses.length ? (
+                  <ul className="use-list">
+                    {drug.uses.map((use) => (
+                      <li key={use.name}><strong>{use.name}</strong>{use.note && ` — ${use.note}`}</li>
+                    ))}
+                  </ul>
+                ) : 'MeSH lists no use for this drug.'}
+                <span className="fact-note">drug classes from MeSH (U.S. National Library of Medicine), not treatment advice</span>
+              </dd>
+            </div>
             <div>
               <dt>Also known as</dt>
               <dd>{drug.synonyms.length ? drug.synonyms.join(', ') : '—'}</dd>
             </div>
-            <div>
-              <dt>SMILES</dt>
-              <dd>{drug.smiles ? <CopyText text={drug.smiles} label="SMILES" /> : '—'}</dd>
-            </div>
-            <div>
-              <dt>InChIKey</dt>
-              <dd>{drug.inchikey ? <CopyText text={drug.inchikey} label="InChIKey" /> : '—'}</dd>
-            </div>
-            <div>
-              <dt>InChI</dt>
-              <dd>{drug.inchi ? <CopyText text={drug.inchi} label="InChI" /> : '—'}</dd>
-            </div>
+            {structure && (
+              <>
+                <div>
+                  <dt>Chemical formula</dt>
+                  <dd><Formula value={structure.formula} /></dd>
+                </div>
+                <div>
+                  <dt>Made of</dt>
+                  <dd>
+                    {atomsInWords(structure.formula)}
+                    <span className="fact-note">atoms in one molecule</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Molecular weight</dt>
+                  <dd>
+                    <span className="num">{structure.molecularWeight}</span> g/mol
+                    <span className="fact-note">how heavy one molecule is; aspirin is 180, and drugs taken by mouth are usually under 500</span>
+                  </dd>
+                </div>
+              </>
+            )}
+            {/* "." separates molecules in a SMILES: a salt (drug + partner ion) or a hydrate (drug + water) */}
+            {drug.smiles?.includes('.') && (
+              <div>
+                <dt>Form</dt>
+                <dd>
+                  {drug.smiles.split('.').length} molecules together: the active drug with a partner, usually a salt
+                  or water, that keeps it stable or helps it dissolve. The formula counts all of them.
+                </dd>
+              </div>
+            )}
           </dl>
+
+          <details className="tech-ids">
+            <summary>Codes for chemists and software (SMILES, InChI)</summary>
+            <p className="hint">
+              Text codes that spell out the exact structure for chemistry databases and programs. You don’t need them to
+              understand the drug; copy them into PubChem or a drawing tool to see the same molecule.
+            </p>
+            <dl className="fact-rows">
+              <div>
+                <dt>SMILES</dt>
+                <dd>{drug.smiles ? <CopyText text={drug.smiles} label="SMILES" /> : '—'}</dd>
+              </div>
+              <div>
+                <dt>InChIKey</dt>
+                <dd>{drug.inchikey ? <CopyText text={drug.inchikey} label="InChIKey" /> : '—'}</dd>
+              </div>
+              <div>
+                <dt>InChI</dt>
+                <dd>{drug.inchi ? <CopyText text={drug.inchi} label="InChI" /> : '—'}</dd>
+              </div>
+            </dl>
+          </details>
 
           <h2 className="card-title"><Icon name="merge" size={18} /> Identifier mapping</h2>
           <ul className="id-map">
@@ -244,7 +347,7 @@ function DrugPage({ drugId, onCheckWith }) {
           </p>
         </section>
 
-        <StructureCard drugId={drug.id} />
+        <StructureCard structure={structure} />
       </div>
 
       <section className="glass-card severity-card" aria-labelledby="severity-heading">

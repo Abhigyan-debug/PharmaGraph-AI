@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import (ARRAY, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint,
-                        func)
+from sqlalchemy import (ARRAY, JSON, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text,
+                        UniqueConstraint, func)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -26,10 +26,31 @@ class Drug(Base):
     inchikey: Mapped[str | None] = mapped_column(String(27))
     mesh_id: Mapped[str | None] = mapped_column(String(12))
     description: Mapped[str | None] = mapped_column(Text)
+    # What MeSH says the drug is used for: [{"name": "Anticoagulants", "note": "Agents that prevent ..."}]
+    uses: Mapped[list | None] = mapped_column(JSON(none_as_null=True))
+    # NLM MED-RT "may treat": ["Atrial Fibrillation", ...]
+    conditions: Mapped[list | None] = mapped_column(JSON(none_as_null=True))
+    # Written by an AI model from the facts above only: {"used_for", "how_it_works", "model"}
+    explanation: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     supported: Mapped[bool]
     supported_for_ml: Mapped[bool]
     source: Mapped[str] = mapped_column(String(16))
     dataset_version: Mapped[str] = mapped_column(Text)
+
+
+class DrugTerm(Base):
+    """Each supported drug's name and synonyms, one per row, filled by seed.py. A trigram index can't
+    cover an array, so search reads this table instead of `drugs.synonyms`."""
+
+    __tablename__ = "drug_terms"
+    __table_args__ = (Index("ix_drug_terms_key_trgm", "key", postgresql_using="gin",
+                            postgresql_ops={"key": "gin_trgm_ops"}),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    drug_id: Mapped[str] = mapped_column(ForeignKey("drugs.drug_id"))
+    term: Mapped[str] = mapped_column(Text)  # as written, shown as "matched"
+    key: Mapped[str] = mapped_column(Text)  # lowercase, what queries compare
+    is_name: Mapped[bool]  # the drug's own name, not a synonym
 
 
 class KnownInteraction(Base):
@@ -43,8 +64,9 @@ class KnownInteraction(Base):
 
     interaction_id: Mapped[str] = mapped_column(String(10), primary_key=True)
     pair_key: Mapped[str] = mapped_column(String(20))
-    drug_a_id: Mapped[str] = mapped_column(ForeignKey("drugs.drug_id"))
-    drug_b_id: Mapped[str] = mapped_column(ForeignKey("drugs.drug_id"))
+    # Indexed: drug pages and the prediction graph look up every partner of a drug.
+    drug_a_id: Mapped[str] = mapped_column(ForeignKey("drugs.drug_id"), index=True)
+    drug_b_id: Mapped[str] = mapped_column(ForeignKey("drugs.drug_id"), index=True)
     interaction_type: Mapped[int] = mapped_column(Integer)
     description: Mapped[str] = mapped_column(Text)
     source: Mapped[str] = mapped_column(String(16))

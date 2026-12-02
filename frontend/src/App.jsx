@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 
-import { checkKnownInteractions, currentUser, onSignedOut, searchDrugs, signOut } from './api';
+import { checkKnownInteractions, currentUser, onSignedOut, predictInteractions, searchDrugs, signOut } from './api';
 import AboutCheck from './components/AboutCheck';
 import AuthForm from './components/AuthForm';
 import { Intro } from './components/Brand';
@@ -58,6 +58,7 @@ function App() {
   const [query, setQuery] = useState('');
   const [matches, setMatches] = useState([]);
   const [searchError, setSearchError] = useState('');
+  const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState([]);
   const [report, setReport] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -117,17 +118,22 @@ function App() {
     if (text.length < 2) {
       setMatches([]);
       setSearchError('');
+      setSearching(false);
       return undefined;
     }
+    setSearching(true);
     const controller = new AbortController();
     const timer = setTimeout(() => {
       searchDrugs(text, controller.signal)
         .then((drugs) => {
           setMatches(drugs);
           setSearchError('');
+          setSearching(false);
         })
         .catch((error) => {
-          if (error.name !== 'AbortError') setSearchError(error.message);
+          if (error.name === 'AbortError') return; // a newer query took over and owns `searching`
+          setSearchError(error.message);
+          setSearching(false);
         });
     }, 250);
     return () => {
@@ -150,8 +156,13 @@ function App() {
     setChecking(true);
     setCheckError('');
     try {
-      const result = await checkKnownInteractions(drugs.map((drug) => drug.id));
-      setReport({ ...result, checkedAt: new Date(), saved: Boolean(user) });
+      const ids = drugs.map((drug) => drug.id);
+      // A failed prediction must not hide the documented results, so it only fills `predicted.error`.
+      const [result, predicted] = await Promise.all([
+        checkKnownInteractions(ids),
+        predictInteractions(ids).catch((error) => ({ error: error.message })),
+      ]);
+      setReport({ ...result, predicted, checkedAt: new Date(), saved: Boolean(user) });
       if (!stay) window.location.hash = '#/results';
     } catch (error) {
       setCheckError(error.message);
@@ -188,6 +199,7 @@ function App() {
       onQueryChange={setQuery}
       matches={matches}
       searchError={searchError}
+      searching={searching}
       selected={selected}
       maxDrugs={MAX_DRUGS}
       onToggle={toggleDrug}

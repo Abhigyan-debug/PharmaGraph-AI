@@ -4,6 +4,7 @@ from sqlalchemy import func, select
 from app.core.database import SessionLocal
 from app.main import app
 from app.models.tables import SavedCheck, User
+from app.services import auth
 from conftest import PASSWORD, new_email, requires_db, sign_up
 
 pytestmark = requires_db
@@ -54,6 +55,26 @@ def test_duplicate_email_is_refused_case_insensitively():
                           json={"email": email.upper(), "password": PASSWORD, "accept_history": True})
     assert response.status_code == 409
     client.delete("/api/v1/auth/me")
+
+
+def test_same_email_registered_at_the_same_moment_is_409(monkeypatch):
+    email = new_email()
+    real_hash = auth.hash_password
+
+    # While this request hashes, another request registers the same email: the unique index catches it.
+    def hash_while_someone_else_registers(password):
+        with SessionLocal() as other:
+            other.add(User(email=email, password_hash=real_hash(password, n=2**10)))
+            other.commit()
+        return real_hash(password, n=2**10)
+
+    monkeypatch.setattr(auth, "hash_password", hash_while_someone_else_registers)
+    response = TestClient(app).post("/api/v1/auth/register",
+                                    json={"email": email, "password": PASSWORD, "accept_history": True})
+    assert response.status_code == 409 and response.json()["error"] == "email_taken"
+    with SessionLocal() as db:
+        db.query(User).filter(User.email == email).delete()
+        db.commit()
 
 
 def test_wrong_password_and_unknown_email_get_the_same_answer():

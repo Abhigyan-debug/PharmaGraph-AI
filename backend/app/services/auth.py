@@ -1,10 +1,12 @@
 import hashlib
 import hmac
 import secrets
+import threading
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 
 from app.core.config import settings
 from app.core.database import get_db
@@ -13,11 +15,15 @@ from app.models.tables import User, UserSession
 COOKIE = "pg_session"
 # OWASP's minimum for scrypt: 2^17 rounds of 1 KiB blocks, 128 MiB of memory per hash.
 SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**17, 8, 1
+# At most 4 hashes at once (512 MiB). The server runs up to 40 requests in parallel, and 40 logins
+# at the same moment would otherwise need about 5 GiB; the rest wait their turn.
+HASHING = threading.BoundedSemaphore(4)
 
 
 def hash_password(password, salt=None, n=SCRYPT_N, r=SCRYPT_R, p=SCRYPT_P):
     salt = salt or secrets.token_bytes(16)
-    digest = hashlib.scrypt(password.encode(), salt=salt, n=n, r=r, p=p, maxmem=2**28)
+    with HASHING:
+        digest = hashlib.scrypt(password.encode(), salt=salt, n=n, r=r, p=p, maxmem=2**28)
     return f"scrypt${n}${r}${p}${salt.hex()}${digest.hex()}"
 
 
@@ -40,12 +46,17 @@ def now():
 
 
 def register(db, email, password):
+    taken = HTTPException(status_code=409, detail={"error": "email_taken",
+                                                   "detail": "an account with this email already exists"})
     if db.scalar(select(User).where(User.email == email)):
-        raise HTTPException(status_code=409, detail={"error": "email_taken",
-                                                     "detail": "an account with this email already exists"})
+        raise taken
     user = User(email=email, password_hash=hash_password(password))
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # the same email registered by another request while this one was hashing
+        db.rollback()
+        raise taken from None
     return user
 
 

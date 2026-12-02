@@ -25,6 +25,16 @@ const contentSecurityPolicy = {
 
 export default defineConfig({
     plugins: [react(), contentSecurityPolicy],
+    build: {
+        rollupOptions: {
+            output: {
+                // Tesseract asks for `<folder>/eng.traineddata.gz` by name, so that file isn't hashed.
+                assetFileNames: (asset) => ((asset.names ?? [asset.name]).includes('eng.traineddata.gz')
+                    ? 'tesseract/[name][extname]'
+                    : 'assets/[name]-[hash][extname]'),
+            },
+        },
+    },
     server: {
         host: '0.0.0.0',
         port: 5173,
