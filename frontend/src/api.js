@@ -1,4 +1,4 @@
-const BASE = '/api/v1';
+const BASE = `${import.meta.env.VITE_API_URL}/api/v1`;
 
 const OFFLINE = 'Can’t reach the PharmGraph server. Check that the backend is running, then try again.';
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
