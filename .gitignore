@@ -1,6 +1,8 @@
 data/raw/
 data/processed/
-ml/artifacts/
+ml/artifacts/*
+!ml/artifacts/
+!ml/artifacts/gcn_serving.npz
 *.parquet
 *.npz
 *.pt
