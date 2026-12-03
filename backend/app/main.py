@@ -17,16 +17,21 @@ app = FastAPI(
 )
 
 # Configure CORS specifically to allow frontend development server
-origins = [o.strip() for o in settings.CORS_ORIGINS.split(",")]
+
+origins = [
+    o.strip()
+    for o in settings.CORS_ORIGINS.split(",")
+    if o.strip()
+]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[ "https://pharma-graph-ai.vercel.app",
-                   ],
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "DELETE"],
-    allow_headers=["Content-Type"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+
 app.add_middleware(GZipMiddleware, minimum_size=1024)  # drug pages can list 900+ partners
 app.middleware("http")(secure_requests)
 app.middleware("http")(log_requests)
