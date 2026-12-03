@@ -9,7 +9,7 @@ const CSP = [
     "style-src 'self' https://fonts.googleapis.com",
     'font-src https://fonts.gstatic.com',
     "img-src 'self' data:",
-    "connect-src 'self'",
+    "connect-src 'self' https://pharmagraph-ai.onrender.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
