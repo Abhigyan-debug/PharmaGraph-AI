@@ -74,8 +74,7 @@ def start_session(db, response, user):
     db.add(UserSession(token_hash=token_hash(token), user_id=user.id,
                        expires_at=now() + timedelta(days=settings.SESSION_DAYS)))
     db.commit()
-    response.set_cookie(COOKIE, token, max_age=settings.SESSION_DAYS * 86400, path="/",
-                        httponly=True, secure=settings.HTTPS, samesite="lax")
+    response.set_cookie(COOKIE,token,max_age=settings.SESSION_DAYS * 86400,path="/",httponly=True,secure=True,samesite="none",)
 
 
 def end_session(db, request, response):
@@ -83,7 +82,7 @@ def end_session(db, request, response):
     if token:
         db.execute(delete(UserSession).where(UserSession.token_hash == token_hash(token)))
         db.commit()
-    response.delete_cookie(COOKIE, path="/", httponly=True, secure=settings.HTTPS, samesite="lax")
+    response.delete_cookie(COOKIE, path="/", httponly=True, secure=True, samesite="none")
 
 
 def current_user(request: Request, db=Depends(get_db)):
