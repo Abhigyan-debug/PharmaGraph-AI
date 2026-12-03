@@ -1937,6 +1937,255 @@ kbd {
   color: var(--ink);
 }
 
+.safety-guide {
+  overflow: hidden;
+  padding: 0;
+}
+
+.safety-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 0.62fr);
+  align-items: end;
+  gap: clamp(24px, 5vw, 64px);
+  padding: clamp(28px, 5.5vw, 64px);
+  border-bottom: 1px solid var(--rule);
+  background:
+    radial-gradient(ellipse at 85% 0%, var(--accent-wash), transparent 58%),
+    var(--surface-solid);
+}
+
+.safety-hero h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.safety-hero .lead {
+  max-width: 46ch;
+  margin: 18px 0 0;
+  color: var(--ink-2);
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+}
+
+.safety-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 14px;
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+}
+
+.safety-alert > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.safety-alert strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.safety-alert p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.safety-index {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px clamp(22px, 5.5vw, 64px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.safety-index-label {
+  margin-right: 8px;
+  color: var(--ink-3);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.safety-index button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.safety-index button:hover {
+  border-color: var(--rule-strong);
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+.safety-index button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.safety-index button svg {
+  color: var(--accent);
+  transition: transform 160ms ease;
+}
+
+.safety-index button:hover svg {
+  transform: translateX(3px);
+}
+
+.safety-chapter {
+  padding: 34px clamp(22px, 5.5vw, 64px) 38px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.safety-chapter:last-child {
+  border-bottom: 0;
+}
+
+.safety-chapter-title {
+  width: fit-content;
+  margin: 0 0 20px;
+  color: var(--ink);
+  font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  scroll-margin-top: 24px;
+}
+
+.safety-chapter-title:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 2px;
+  animation: safety-focus 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.safety-rows {
+  border-top: 1px solid var(--rule);
+}
+
+.safety-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.38fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 52px);
+  padding: 22px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.safety-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.safety-row h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.safety-row p {
+  margin: 0;
+}
+
+.safety-limit-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.safety-limit-list li {
+  padding-left: 4px;
+}
+
+@keyframes safety-focus {
+  from {
+    color: var(--accent);
+    transform: translateX(6px);
+  }
+  to {
+    color: var(--ink);
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 760px) {
+  .safety-hero {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .safety-alert {
+    max-width: 520px;
+  }
+
+  .safety-row {
+    grid-template-columns: minmax(150px, 0.42fr) minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .safety-hero {
+    gap: 24px;
+    padding: 30px 22px;
+  }
+
+  .safety-index {
+    align-items: flex-start;
+    padding: 14px 18px;
+  }
+
+  .safety-index-label {
+    width: 100%;
+    margin: 0 0 2px;
+  }
+
+  .safety-index button {
+    min-height: 38px;
+    padding: 7px 9px;
+    font-size: 0.82rem;
+  }
+
+  .safety-chapter {
+    padding: 28px 22px 32px;
+  }
+
+  .safety-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 18px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .safety-index button,
+  .safety-index button svg {
+    transition: none;
+  }
+
+  .safety-chapter-title:focus {
+    animation: none;
+  }
+}
+
 .auth {
   max-width: 460px;
   margin: 48px auto 0;
