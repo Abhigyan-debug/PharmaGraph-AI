@@ -152,7 +152,7 @@ function App() {
   };
 
   // From the landing page the results stay on the landing page; elsewhere they open #/results.
-  const checkInteractions = async (drugs, { stay = false } = {}) => {
+  const checkInteractions = async (drugs, { stay = false, autoPrint = false } = {}) => {
     setChecking(true);
     setCheckError('');
     try {
@@ -162,7 +162,7 @@ function App() {
         checkKnownInteractions(ids),
         predictInteractions(ids).catch((error) => ({ error: error.message })),
       ]);
-      setReport({ ...result, predicted, checkedAt: new Date(), saved: Boolean(user) });
+      setReport({ ...result, predicted, checkedAt: new Date(), saved: Boolean(user), autoPrint });
       if (!stay) window.location.hash = '#/results';
     } catch (error) {
       setCheckError(error.message);
@@ -175,6 +175,11 @@ function App() {
     setSelected(drugs);
     window.location.hash = '#/check';
     checkInteractions(drugs);
+  };
+
+  const downloadCheckPdf = (drugs) => {
+    setSelected(drugs);
+    checkInteractions(drugs, { autoPrint: true });
   };
 
   const checkWith = (drug) => {
@@ -234,7 +239,7 @@ function App() {
   } else if (page === 'results') {
     content = <ResultsPanel report={report} />;
   } else if (page === 'history') {
-    content = <History user={user} onRerun={rerun} onAccountDeleted={forget} />;
+    content = <History user={user} onRerun={rerun} onDownloadPdf={downloadCheckPdf} onAccountDeleted={forget} />;
   } else if (page === 'drugs') {
     content = id ? <DrugPage drugId={id} onCheckWith={checkWith} /> : <DrugList />;
   } else if (page === 'research') {

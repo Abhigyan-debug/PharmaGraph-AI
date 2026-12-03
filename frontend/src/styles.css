@@ -2233,7 +2233,7 @@ kbd {
 
 @media print {
   @page {
-    margin: 16mm;
+    margin: 0;
   }
 
   :root,
@@ -2263,6 +2263,7 @@ kbd {
 
   body {
     background: #fff;
+    padding: 16mm;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
@@ -2270,6 +2271,9 @@ kbd {
   .site-header,
   .site-footer,
   .results-actions,
+  .history-head-actions,
+  .history-actions,
+  .danger-zone,
   .molecule-panel,
   .unsaved-note,
   .landing > section:not(.try),
@@ -2309,11 +2313,13 @@ kbd {
 
   .viz-grid {
     grid-template-columns: 1fr;
+    break-inside: avoid;
   }
 
   .interaction-map {
     max-width: 420px;
     margin: 0 auto;
+    break-inside: avoid;
   }
 
   .node circle {
@@ -2333,6 +2339,47 @@ kbd {
 }
 
 /* Drug explanations in search */
+
+.history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.history-head-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.history-filter {
+  margin: 14px 0 6px;
+}
+
+.history-filter input {
+  width: 100%;
+  max-width: 360px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.history-filter input::placeholder {
+  color: var(--ink-3);
+}
+
+.history-filter input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-wash);
+}
 
 .options li {
   align-items: flex-start;

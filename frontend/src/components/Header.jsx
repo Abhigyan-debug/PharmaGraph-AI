@@ -22,7 +22,7 @@ const MENU = {
   ],
   learn: [
     ['#/research/pipeline', 'How the data is built'],
-    ['#/about/limitations', 'Limitations'],
+    ['#/about/limitations', 'Disclaimer'],
     ['#/about/limitations', 'What your account stores'],
   ],
 };
@@ -174,7 +174,7 @@ function Header({ page, user, theme, onToggleTheme, onSignOut, onOpenSearch, sho
           </div>
           <a href="#/about/limitations" aria-current={page === 'about' ? 'page' : undefined}>
             {page === 'about' && <motion.span layoutId="nav-pill" className="nav-pill" />}
-            <span>Limitations</span>
+            <span>Disclaimer</span>
           </a>
         </nav>
 
@@ -213,7 +213,7 @@ function Header({ page, user, theme, onToggleTheme, onSignOut, onOpenSearch, sho
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
           >
-            {[...NAV, ['research', '#/research', 'Research'], ['about', '#/about/limitations', 'Limitations']].map(
+            {[...NAV, ['research', '#/research', 'Research'], ['about', '#/about/limitations', 'Disclaimer']].map(
               ([key, href, label], i) => (
                 <motion.a
                   key={key}

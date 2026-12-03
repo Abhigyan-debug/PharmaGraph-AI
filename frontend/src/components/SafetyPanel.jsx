@@ -1,7 +1,7 @@
 function SafetyPanel() {
   return (
     <article className="sheet reading" aria-labelledby="limits-heading">
-      <h1 id="limits-heading">Limitations</h1>
+      <h1 id="limits-heading">Disclaimer</h1>
       <p className="lead">
         PharmGraph AI is a student decision-support prototype. It does not replace a doctor or
         pharmacist, and nothing here is medical advice.

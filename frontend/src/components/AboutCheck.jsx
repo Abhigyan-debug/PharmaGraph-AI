@@ -23,7 +23,7 @@ function AboutCheck() {
         <h2>Coverage</h2>
         <p>
           1,706 drugs and 191,402 documented interaction pairs. About 45% of pairs have a severity
-          from a source. <a href="#/about/limitations">Limitations</a>
+          from a source. <a href="#/about/limitations">Disclaimer</a>
         </p>
       </section>
     </aside>

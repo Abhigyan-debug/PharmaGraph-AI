@@ -146,7 +146,7 @@ the terminal as above, not in a committed file.
 ```powershell
 cd backend
 ..\.venv\Scripts\python.exe -m app.seed
-..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+..\.venv\Scripts\python.exe -m g
 ```
 
 `seed` rebuilds only the drug tables; accounts and saved checks survive it. It needs

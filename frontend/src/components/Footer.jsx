@@ -1,7 +1,7 @@
 const COLUMNS = [
   ['Product', [['#/check', 'Interaction checker'], ['#/drugs', 'Drug library'], ['#/history', 'Your checks']]],
   ['Research', [['#/research/graph', 'Knowledge graph'], ['#/research/mapping', 'Identifier mapping'], ['#/research/sources', 'Data sources'], ['#/research/pipeline', 'Pipeline']]],
-  ['Trust', [['#/about/limitations', 'Limitations'], ['#/about/limitations', 'What we store'], ['#/register', 'Create an account']]],
+  ['Trust', [['#/about/limitations', 'Disclaimer'], ['#/about/limitations', 'What we store'], ['#/register', 'Create an account']]],
 ];
 
 const EXPLORE = [

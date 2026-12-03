@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { AiSummary } from './DrugPage';
 import InteractionMap from './InteractionMap';
@@ -203,6 +203,12 @@ function openPair(pair) {
 
 function ResultsPanel({ report }) {
   const [activeId, setActiveId] = useState(report?.drugs[0].id);
+
+  useEffect(() => {
+    if (!report?.autoPrint) return;
+    const timer = setTimeout(() => downloadReport(report.checkedAt), 250);
+    return () => clearTimeout(timer);
+  }, [report]);
 
   if (!report) {
     return (
