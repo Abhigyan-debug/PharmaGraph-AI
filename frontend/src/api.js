@@ -13,7 +13,10 @@ export function onSignedOut(handler) {
 async function request(path, options) {
   let response;
   try {
-    response = await fetch(BASE + path, options);
+   response = await fetch(BASE + path, {
+   ...options,
+   credentials: 'include',
+   });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
     throw new Error(OFFLINE);
