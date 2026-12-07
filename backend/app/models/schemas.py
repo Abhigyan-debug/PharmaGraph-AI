@@ -30,7 +30,6 @@ class DrugOut(BaseModel):
 
 
 class PrescriptionText(BaseModel):
-    # Text the browser read from a prescription photo; the photo itself never reaches the server.
     text: str = Field(max_length=5000)
 
 
