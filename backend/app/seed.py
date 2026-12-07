@@ -179,7 +179,6 @@ def main():
 
     print("\nInteraction insertion completed.", flush=True)
 
-    # Rebuild only search terms. This does not delete drugs or interactions.
     print("\nGenerating drug search terms...", flush=True)
 
     with SessionLocal.begin() as session:
