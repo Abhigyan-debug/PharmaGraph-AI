@@ -1,0 +1,24 @@
+{
+  "band_starts": {
+    "low": 0.5,
+    "medium": 0.7797,
+    "high": 0.8969
+  },
+  "target_precision": {
+    "medium": 0.95,
+    "high": 0.98
+  },
+  "on": "validation pairs, 1:1",
+  "low": {
+    "precision": 0.8912,
+    "share_of_val_positives": 0.947
+  },
+  "medium": {
+    "precision": 0.95,
+    "share_of_val_positives": 0.8377
+  },
+  "high": {
+    "precision": 0.98,
+    "share_of_val_positives": 0.6948
+  }
+}
